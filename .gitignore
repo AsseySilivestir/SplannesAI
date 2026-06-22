@@ -22,3 +22,6 @@ Thumbs.db
 # Vercel / Render
 .vercel
 .render/
+
+# Local prebuilt bantu binary (Docker rebuilds from source)
+/bantu

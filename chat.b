@@ -41,11 +41,16 @@ def buildMessagesJson($userId, $userMessage) {
     );
 
     // Reverse so oldest first
+    // NOTE: Bantu's `+` operator falls back to numeric addition for non-string
+    // operands, so `list + [item]` returns 0 (not list concatenation).
+    // We use index-assignment instead, which mutates the list in place.
     list $ordered = [];
-    number $i = len($rows) - 1;
-    while ($i >= 0) {
-        $ordered = $ordered + [$rows[$i]];
-        $i = $i - 1;
+    number $total = len($rows);
+    number $i = 0;
+    while ($i < $total) {
+        // Walk $rows from the end → fills $ordered oldest-first
+        $ordered[$i] = $rows[$total - 1 - $i];
+        $i = $i + 1;
     }
 
     string $json = "[{\"role\":\"system\",\"content\":\"" + jsonEscape($SYSTEM_PROMPT) + "\"}";
@@ -222,7 +227,7 @@ def handleHistory($req, $res) {
             "model": $rows[$i].model,
             "createdAt": $rows[$i].created_at
         };
-        $out = $out + [$m];
+        $out[$i] = $m;
         $i = $i + 1;
     }
 

@@ -75,9 +75,17 @@ WORKDIR /app
 COPY --from=builder /build/bantu /usr/local/bin/bantu
 RUN chmod +x /usr/local/bin/bantu
 
-# Copy the application (Bantu backend + static frontend)
-COPY server.b /app/server.b
-COPY public/  /app/public/
+# Copy the application (Bantu backend modules + static frontend)
+# server.b is the entry point; db.b / login.b / register.b / chat.b / image.b
+# are pulled in via Bantu's `include` directive at runtime.
+COPY server.b   /app/server.b
+COPY db.b       /app/db.b
+COPY login.b    /app/login.b
+COPY register.b /app/register.b
+COPY chat.b     /app/chat.b
+COPY image.b    /app/image.b
+COPY bantu.json /app/bantu.json
+COPY public/    /app/public/
 
 # Render mounts a persistent volume at /data for SQLite.
 # Create it with world-writable perms so the bantu process can write

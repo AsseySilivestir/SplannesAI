@@ -126,7 +126,7 @@ def handleImageList($req, $res) {
             "height": num($rows[$i].height),
             "createdAt": $rows[$i].created_at
         };
-        $out = $out + [$img];
+        $out[$i] = $img;
         $i = $i + 1;
     }
 
