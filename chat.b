@@ -107,20 +107,23 @@ def callAI($userId, $userMessage, $model) {
             while ($m < len($reply)) {
                 string $ch = $reply[$m];
                 if ($escaped) {
-                    if ($ch == "n") { $extracted = $extracted + "\n"; }
-                    else if ($ch == "t") { $extracted = $extracted + "\t"; }
-                    else if ($ch == "r") { $extracted = $extracted + "\r"; }
-                    else if ($ch == "\"") { $extracted = $extracted + "\""; }
-                    else if ($ch == "\\") { $extracted = $extracted + "\\"; }
-                    else { $extracted = $extracted + $ch; }
+                    bool $done = false;
+                    if ($ch == "n") { $extracted = $extracted + "\n"; $done = true; }
+                    if (!$done && $ch == "t") { $extracted = $extracted + "\t"; $done = true; }
+                    if (!$done && $ch == "r") { $extracted = $extracted + "\r"; $done = true; }
+                    if (!$done && $ch == "\"") { $extracted = $extracted + "\""; $done = true; }
+                    if (!$done && $ch == "\\") { $extracted = $extracted + "\\"; $done = true; }
+                    if (!$done) { $extracted = $extracted + $ch; }
                     $escaped = false;
                 } else {
                     if ($ch == "\\") {
                         $escaped = true;
-                    } else if ($ch == "\"") {
-                        $m = len($reply);
                     } else {
-                        $extracted = $extracted + $ch;
+                        if ($ch == "\"") {
+                            $m = len($reply);
+                        } else {
+                            $extracted = $extracted + $ch;
+                        }
                     }
                 }
                 $m = $m + 1;

@@ -63,7 +63,7 @@ def handleImageGenerate($req, $res) {
     // Build the Pollinations image URL
     string $encoded = urlEncode($prompt);
     number $seed = random(999999);
-    string $url = $IMAGE_BASE + encoded
+    string $url = $IMAGE_BASE + $encoded
         + "?width=" + str($width)
         + "&height=" + str($height)
         + "&model=" + $model

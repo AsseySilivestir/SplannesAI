@@ -29,26 +29,23 @@ def esc($s) {
 }
 
 // ─── JSON string escape ─────────────────────────────────────────────
+// Note: Bantu has no `else if` — only `if/else`. So we use sequential
+// independent ifs (each branch tests a single char, mutually exclusive).
 def jsonEscape($s) {
     if (!$s) { return ""; }
     string $out = "";
     string $c = "";
     number $i = 0;
+    bool $done = false;
     while ($i < len($s)) {
         $c = $s[$i];
-        if ($c == "\"") {
-            $out = $out + "\\\"";
-        } else if ($c == "\\") {
-            $out = $out + "\\\\";
-        } else if ($c == "\n") {
-            $out = $out + "\\n";
-        } else if ($c == "\r") {
-            $out = $out + "\\r";
-        } else if ($c == "\t") {
-            $out = $out + "\\t";
-        } else {
-            $out = $out + $c;
-        }
+        $done = false;
+        if ($c == "\"") { $out = $out + "\\\""; $done = true; }
+        if (!$done && $c == "\\") { $out = $out + "\\\\"; $done = true; }
+        if (!$done && $c == "\n") { $out = $out + "\\n"; $done = true; }
+        if (!$done && $c == "\r") { $out = $out + "\\r"; $done = true; }
+        if (!$done && $c == "\t") { $out = $out + "\\t"; $done = true; }
+        if (!$done) { $out = $out + $c; }
         $i = $i + 1;
     }
     return $out;
@@ -74,35 +71,38 @@ def newToken() {
 }
 
 // ─── URL percent-encoder (for image prompt URLs) ────────────────────
+// Bantu has no `else if` — sequential ifs with a $done flag.
 def urlEncode($s) {
     if (!$s) { return ""; }
     string $out = "";
     string $c = "";
     number $i = 0;
+    bool $done = false;
     while ($i < len($s)) {
         $c = $s[$i];
-        if ($c == " ") { $out = $out + "%20"; }
-        else if ($c == "#") { $out = $out + "%23"; }
-        else if ($c == "%") { $out = $out + "%25"; }
-        else if ($c == "&") { $out = $out + "%26"; }
-        else if ($c == "+") { $out = $out + "%2B"; }
-        else if ($c == "?") { $out = $out + "%3F"; }
-        else if ($c == "\"") { $out = $out + "%22"; }
-        else if ($c == "'") { $out = $out + "%27"; }
-        else if ($c == "<") { $out = $out + "%3C"; }
-        else if ($c == ">") { $out = $out + "%3E"; }
-        else if ($c == "\n") { $out = $out + "%0A"; }
-        else if ($c == "\r") { $out = $out + "%0D"; }
-        else if ($c == "/") { $out = $out + "%2F"; }
-        else if ($c == "\\") { $out = $out + "%5C"; }
-        else if ($c == "{") { $out = $out + "%7B"; }
-        else if ($c == "}") { $out = $out + "%7D"; }
-        else if ($c == "[") { $out = $out + "%5B"; }
-        else if ($c == "]") { $out = $out + "%5D"; }
-        else if ($c == "|") { $out = $out + "%7C"; }
-        else if ($c == "^") { $out = $out + "%5E"; }
-        else if ($c == "`") { $out = $out + "%60"; }
-        else { $out = $out + $c; }
+        $done = false;
+        if ($c == " ") { $out = $out + "%20"; $done = true; }
+        if (!$done && $c == "#") { $out = $out + "%23"; $done = true; }
+        if (!$done && $c == "%") { $out = $out + "%25"; $done = true; }
+        if (!$done && $c == "&") { $out = $out + "%26"; $done = true; }
+        if (!$done && $c == "+") { $out = $out + "%2B"; $done = true; }
+        if (!$done && $c == "?") { $out = $out + "%3F"; $done = true; }
+        if (!$done && $c == "\"") { $out = $out + "%22"; $done = true; }
+        if (!$done && $c == "'") { $out = $out + "%27"; $done = true; }
+        if (!$done && $c == "<") { $out = $out + "%3C"; $done = true; }
+        if (!$done && $c == ">") { $out = $out + "%3E"; $done = true; }
+        if (!$done && $c == "\n") { $out = $out + "%0A"; $done = true; }
+        if (!$done && $c == "\r") { $out = $out + "%0D"; $done = true; }
+        if (!$done && $c == "/") { $out = $out + "%2F"; $done = true; }
+        if (!$done && $c == "\\") { $out = $out + "%5C"; $done = true; }
+        if (!$done && $c == "{") { $out = $out + "%7B"; $done = true; }
+        if (!$done && $c == "}") { $out = $out + "%7D"; $done = true; }
+        if (!$done && $c == "[") { $out = $out + "%5B"; $done = true; }
+        if (!$done && $c == "]") { $out = $out + "%5D"; $done = true; }
+        if (!$done && $c == "|") { $out = $out + "%7C"; $done = true; }
+        if (!$done && $c == "^") { $out = $out + "%5E"; $done = true; }
+        if (!$done && $c == "`") { $out = $out + "%60"; $done = true; }
+        if (!$done) { $out = $out + $c; }
         $i = $i + 1;
     }
     return $out;
