@@ -1,8 +1,8 @@
-# SplannesAI
+# SplannesAI v2.0
 
-> An AI chatbot built with the **Bantu programming language**, the **Sua** web framework, and **SQLite** memory.
+> An AI chatbot built with the **Bantu programming language**, the **Sua** web framework, and **SQLite** memory — now with **user accounts**, **multi-model chat**, **image generation**, and **voice I/O**.
 
-SplannesAI is a full-stack AI chatbot where the entire backend is written in [Bantu](https://github.com/AsseySilivestir/Bantu) — a high-level, dynamically-typed programming language implemented as a tree-walking interpreter in C++17. The backend uses Bantu's built-in **Sua** framework (Express-like HTTP server, SQLite driver, libcurl HTTP client) and persists every conversation turn in **SQLite**.
+SplannesAI is a full-stack AI chatbot where the entire backend is written in [Bantu](https://github.com/AsseySilivestir/Bantu) — a high-level, dynamically-typed programming language implemented as a tree-walking interpreter in C++17. The backend uses Bantu's built-in **Sua** framework (Express-like HTTP server, SQLite driver, libcurl HTTP client) and persists every conversation turn and generated image in **SQLite**.
 
 The frontend is hand-rolled **HTML + CSS + vanilla JS** with a stunning dark, glassmorphic, gradient-orb aesthetic.
 
@@ -12,14 +12,33 @@ Deployed to **Render** via a multi-stage **Docker** build that compiles the Bant
 
 ## ✨ Features
 
-- 🧠 **AI chat with persistent memory** — every message is saved in SQLite, surviving restarts
-- 🟣 **Built with Bantu** — the entire backend is `server.b`, no Python, no Node, no Go
-- ⚡ **Sua framework** — Bantu's built-in HTTP server + SQLite driver + HTTP client
-- 🆓 **Free AI brain** — uses [Pollinations.ai](https://pollinations.ai), a free keyless AI text API (no API key required)
-- 🎨 **Stunning UI** — dark space theme with animated gradient orbs, glassmorphism, gradient text, typing indicator, markdown rendering
+### 🧠 AI Chat
+- **Multi-model support** — switch between OpenAI, Mistral, Llama, and Gemini via Pollinations.ai
+- **Persistent memory** — every message is saved in SQLite, surviving restarts
+- **Private history** — each user has their own conversation history
+- **Markdown rendering** — code blocks, lists, bold/italic, headers, links
+
+### 👤 User Accounts
+- **Register / Login / Logout** — token-based authentication
+- **Private history** — each user's conversation is isolated
+- **Persistent sessions** — stay logged in across page reloads
+
+### 🎨 Image Generation
+- **Text-to-image** — generate stunning images from text prompts
+- **Multiple models** — Flux (high quality) and Turbo (fast)
+- **Gallery** — browse your generated images, download or reuse prompts
+- **Per-user gallery** — your images are saved to your account
+
+### 🎙️ Voice I/O
+- **Voice input** — tap the mic to speak your message (Web Speech API)
+- **Voice output** — toggle "Read replies aloud" to hear AI responses
+- **Per-message replay** — click "Read" on any AI message to hear it again
+- **Browser-native** — no API keys, completely free
+
+### 🎯 Additional
+- 🆓 **100% free** — uses Pollinations.ai (keyless) and Web Speech API (browser-native)
 - 📱 **Responsive** — sidebar collapses on mobile, safe-area aware on iOS
-- 🗄️ **Conversation history** — load previous chats on page reload
-- 🩺 **Health check** — `/api/health` endpoint used by Render for uptime monitoring
+- 🩺 **Health check** — `/api/health` endpoint for uptime monitoring
 - 🐳 **Docker + Render ready** — multi-stage build, render.yaml blueprint included
 
 ---
@@ -27,39 +46,39 @@ Deployed to **Render** via a multi-stage **Docker** build that compiles the Bant
 ## 🏗️ Architecture
 
 ```
-┌──────────────────────────────────────────────────────┐
-│                    Browser (Frontend)                │
-│  index.html · css/style.css · js/app.js              │
-│  Vanilla JS · fetch() · markdown-lite renderer       │
-└──────────────────────┬───────────────────────────────┘
-                       │ HTTP JSON
-                       ▼
-┌──────────────────────────────────────────────────────┐
-│              Bantu Backend (server.b)                │
-│  ┌──────────────────────────────────────────────┐    │
-│  │ Sua HTTP Server (built into Bantu)           │    │
-│  │  • GET  /api/health                          │    │
-│  │  • GET  /api/info                            │    │
-│  │  • GET  /api/history                         │    │
-│  │  • POST /api/chat        ←→ AI call          │    │
-│  │  • POST /api/clear                           │    │
-│  │  • static ./public      ← serves frontend    │    │
-│  └────────────────┬─────────────────────────────┘    │
-│                   │                                  │
-│  ┌────────────────▼─────────────┐  ┌───────────────┐ │
-│  │  sua.sqlite (SQLite driver)  │  │ sua.http.post │ │
-│  │  /data/splannesai.db         │  │ (libcurl)     │ │
-│  │  • messages table            │  │       │       │ │
-│  │  • sessions table            │  └───────┼───────┘ │
-│  └──────────────────────────────┘          │         │
-└────────────────────────────────────────────┼─────────┘
-                                            ▼
-                              ┌──────────────────────────┐
-                              │ Pollinations.ai (free)   │
-                              │ POST https://            │
-                              │   text.pollinations.ai/  │
-                              │ Returns AI reply         │
-                              └──────────────────────────┘
+┌──────────────────────────────────────────────────────────────┐
+│                    Browser (Frontend)                        │
+│  index.html · css/style.css · js/app.js                      │
+│  ┌─────────────┐  ┌──────────────┐  ┌──────────────────┐     │
+│  │ Auth Screen  │  │ Chat View    │  │ Image View       │     │
+│  │ Login/Register│ │ Messages     │  │ Gallery + Gen    │     │
+│  └─────────────┘  │ Voice I/O    │  └──────────────────┘     │
+│                   │ Model select │                            │
+│                   └──────────────┘                            │
+└────────────────────────┬─────────────────────────────────────┘
+                         │ HTTP JSON + Bearer token
+                         ▼
+┌──────────────────────────────────────────────────────────────┐
+│              Bantu Backend (modular via include)              │
+│  ┌─────────────────────────────────────────────────────────┐  │
+│  │ server.b — entry point, route registration              │  │
+│  │  include db.b, login.b, register.b, chat.b, image.b    │  │
+│  └─────────────────────────────────────────────────────────┘  │
+│                                                                │
+│  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────┐ │
+│  │  db.b    │ │ login.b  │ │register.b│ │  chat.b  │ │image.b│ │
+│  │ schema   │ │ authUser │ │  handle  │ │ handleAI │ │ handle│ │
+│  │ helpers  │ │ login    │ │ Register │ │ history  │ │ image │ │
+│  │ migrate  │ │ me/logout│ │          │ │ clear    │ │ list  │ │
+│  └──────────┘ └──────────┘ └──────────┘ └──────────┘ └──────┘ │
+│       │            │                          │           │    │
+│       ▼            ▼                          ▼           ▼    │
+│  ┌──────────┐ ┌────────┐            ┌──────────────┐ ┌──────┐ │
+│  │ sua.sqlite│ │ users │            │ Pollinations │ │Pollin.│ │
+│  │ (SQLite)  │ │ table │            │ text API     │ │image  │ │
+│  └──────────┘ └────────┘            │ (free, no key)│ │API    │ │
+│                                  └──────────────┘ └──────┘ │
+└──────────────────────────────────────────────────────────────┘
 ```
 
 ---
@@ -68,14 +87,19 @@ Deployed to **Render** via a multi-stage **Docker** build that compiles the Bant
 
 ```
 splannesai/
-├── server.b                  # Bantu backend (HTTP + SQLite + AI)
+├── server.b                  # Entry point — includes all modules, registers routes
+├── db.b                      # SQLite schema, migrations, helpers (esc, jsonEscape, urlEncode...)
+├── login.b                   # authUser middleware, handleLogin, handleMe, handleLogout
+├── register.b                # handleRegister
+├── chat.b                    # handleChat (multi-model), handleHistory, handleClear
+├── image.b                   # handleImageGenerate, handleImageList
 ├── bantu.json                # Bantu project manifest
 ├── public/                   # Static frontend (served by Bantu)
-│   ├── index.html            # Chat UI shell
+│   ├── index.html            # Auth screen + chat + image UI
 │   ├── css/
-│   │   └── style.css         # Stunning dark theme
+│   │   └── style.css         # Stunning dark theme with all new components
 │   └── js/
-│       └── app.js            # Chat logic, markdown render, fetch
+│       └── app.js            # Auth flow, chat, voice I/O, image generation
 ├── bantu-src/                # Bantu interpreter source (C++17)
 │   └── compiler/             # Build with ./build.sh
 ├── Dockerfile                # Multi-stage: build Bantu → run app
@@ -84,6 +108,102 @@ splannesai/
 ├── .gitignore
 └── README.md
 ```
+
+---
+
+## 🔌 API Reference
+
+### Public Endpoints
+
+| Method | Path             | Description                              |
+|--------|------------------|------------------------------------------|
+| GET    | `/api/health`    | Health check (used by Render monitoring) |
+| GET    | `/api/info`      | Bot identity + feature info              |
+
+### Authentication
+
+| Method | Path                      | Description                    | Body / Auth                          |
+|--------|---------------------------|--------------------------------|--------------------------------------|
+| POST   | `/api/auth/register`      | Create a new account           | `{username, password, displayName?}` |
+| POST   | `/api/auth/login`         | Login                          | `{username, password}`               |
+| GET    | `/api/auth/me`            | Get current user               | `Authorization: Bearer <token>`      |
+| POST   | `/api/auth/logout`        | Logout (clears token)          | `Authorization: Bearer <token>`      |
+
+### Chat (auth required)
+
+| Method | Path             | Description                        | Body                                    |
+|--------|------------------|------------------------------------|-----------------------------------------|
+| GET    | `/api/history`   | Get user's chat history            | —                                       |
+| POST   | `/api/chat`      | Send a message, get AI reply       | `{message, model?}`                     |
+| POST   | `/api/clear`     | Clear user's chat history          | —                                       |
+
+### Images (auth required)
+
+| Method | Path                   | Description                       | Body                                              |
+|--------|------------------------|-----------------------------------|---------------------------------------------------|
+| POST   | `/api/image/generate`  | Generate an image from a prompt   | `{prompt, width?, height?, model?}`               |
+| GET    | `/api/image/list`      | List user's generated images      | —                                                 |
+
+### Example: Register + Chat
+
+```bash
+# 1. Register
+curl -X POST http://localhost:8080/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"username":"alice","password":"secret","displayName":"Alice"}'
+# → {"ok":true, "user":{...}, "token":"abc123..."}
+
+# 2. Chat (use the token from step 1)
+curl -X POST http://localhost:8080/api/chat \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer abc123..." \
+  -d '{"message":"Who are you?","model":"mistral"}'
+# → {"ok":true, "reply":"I'm SplannesAI! ...", "model":"mistral"}
+
+# 3. Generate an image
+curl -X POST http://localhost:8080/api/image/generate \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer abc123..." \
+  -d '{"prompt":"A sunset over Mount Kilimanjaro","model":"flux"}'
+# → {"ok":true, "image":{"url":"https://image.pollinations.ai/..."}}
+```
+
+---
+
+## 🧠 AI Models
+
+SplannesAI supports multiple AI models via Pollinations.ai (all free, no API key):
+
+| Model     | Provider    | Best for                         |
+|-----------|-------------|----------------------------------|
+| `openai`  | OpenAI      | General chat (GPT-4o mini) — default |
+| `mistral` | Mistral AI  | Fast, capable responses          |
+| `llama`   | Meta        | Open-source, versatile           |
+| `gemini`  | Google      | Multimodal reasoning             |
+
+Switch models in the sidebar dropdown — your preference is saved in localStorage.
+
+## 🎨 Image Models
+
+| Model   | Speed  | Quality    |
+|---------|--------|------------|
+| `flux`  | Slower | High (default) |
+| `turbo` | Fast   | Good       |
+
+---
+
+## 🆓 Why Everything Is Free
+
+| Feature         | Free Service Used                          |
+|-----------------|--------------------------------------------|
+| AI chat         | [Pollinations.ai](https://pollinations.ai) text API — free, keyless |
+| Image generation| [Pollinations.ai](https://pollinations.ai) image API — free, keyless |
+| Voice input     | Web Speech API (`SpeechRecognition`) — browser-native, free |
+| Voice output    | Web Speech API (`speechSynthesis`) — browser-native, free |
+| Database        | SQLite — embedded, free                     |
+| Hosting         | Render free tier                            |
+
+**Zero API keys. Zero paid services. Zero external dependencies beyond Bantu's built-in Sua framework.**
 
 ---
 
@@ -105,7 +225,7 @@ cd ../..
 bantu run server.b
 ```
 
-Open <http://localhost:8080>.
+Open <http://localhost:8080>. Register a new account and start chatting.
 
 ### Option B — Docker (cross-platform)
 
@@ -115,65 +235,6 @@ docker run -p 8080:8080 -v $(pwd)/data:/data splannesai
 ```
 
 Open <http://localhost:8080>.
-
----
-
-## 🔌 API Reference
-
-| Method | Path             | Description                              |
-|--------|------------------|------------------------------------------|
-| GET    | `/api/health`    | Health check (used by Render monitoring) |
-| GET    | `/api/info`      | Bot identity info                        |
-| GET    | `/api/history`   | Return all stored chat messages          |
-| POST   | `/api/chat`      | Send `{message}`, get `{reply}`          |
-| POST   | `/api/clear`     | Wipe conversation history                |
-
-### Example: send a chat
-
-```bash
-curl -X POST http://localhost:8080/api/chat \
-  -H "Content-Type: application/json" \
-  -d '{"message":"Who are you?"}'
-```
-
-Response:
-
-```json
-{
-  "ok": true,
-  "reply": "I'm SplannesAI! I was built with the Bantu programming language...",
-  "role": "assistant",
-  "model": "openai"
-}
-```
-
----
-
-## 🧠 The System Prompt
-
-The AI is taught its identity via a system prompt injected on every request:
-
-> You are **SplannesAI**, a helpful, friendly, and knowledgeable AI assistant.
-> Your name is SplannesAI. You were created using the **Bantu programming
-> language** — a high-level, dynamically-typed language implemented as a
-> tree-walking interpreter in C++17. Your backend runs on the **Sua** web
-> framework and you persist your conversation memory in **SQLite**…
->
-> When asked who you are or what you are made with, proudly say your name is
-> SplannesAI and that you are built with the Bantu programming language, the
-> Sua framework, and SQLite.
-
-The prompt is sent along with the last 12 messages from SQLite as conversation context, so SplannesAI remembers what you talked about.
-
----
-
-## 🆓 Why Pollinations.ai?
-
-Bantu's `sua.http` client supports `get/post/put/patch/delete` but doesn't allow custom `Authorization` headers — which rules out most commercial AI APIs (OpenAI, Anthropic, etc.) that require `Authorization: Bearer <key>`.
-
-[Pollinations.ai](https://pollinations.ai) is a **free, keyless** AI text API. You just POST a messages array and get back the assistant's reply as plain text. Perfect for Bantu.
-
-If you want to swap in a different provider later, edit `callAI()` in `server.b`.
 
 ---
 
@@ -191,40 +252,20 @@ This repo includes a `render.yaml` blueprint for one-click deployment.
    - Provision a 1 GB persistent disk at `/data` for SQLite
    - Start the container with `bantu run server.b`
    - Health-check `GET /api/health` every few seconds
-5. Your bot goes live at `https://splannesai.onrender.com` (or whatever you name it).
-
-### Manual deploy (no blueprint)
-
-1. **New +** → **Web Service**
-2. Connect your GitHub repo
-3. Runtime: **Docker**
-4. Plan: **Free**
-5. Health check path: `/api/health`
-6. Add a **disk**: mount path `/data`, size 1 GB
-7. Click **Create Web Service**
+5. Your bot goes live at `https://splannesai.onrender.com`.
 
 ---
 
-## 🛠️ Customization
-
-| Want to…              | Edit…                                          |
-|-----------------------|------------------------------------------------|
-| Change the bot's name | `$SYSTEM_PROMPT` and `handleInfo()` in `server.b` |
-| Change the AI model   | `$AI_MODEL` in `server.b` (try `mistral`, `llama`, `gemini`) |
-| Tweak the look        | `public/css/style.css`                          |
-| Add new API routes    | Register them in `server.b` via `sua.server.*` |
-| Add more history      | Change `$MAX_HISTORY` (default 12)             |
-
----
-
-## 🧪 Tech Stack
+## 🛠️ Tech Stack
 
 | Layer       | Tech                                              |
 |-------------|---------------------------------------------------|
 | Backend     | **Bantu v1.2.2** (C++17 tree-walking interpreter) |
 | Framework   | **Sua** (built into Bantu: HTTP server, SQLite, HTTP client) |
 | Database    | **SQLite 3** (via `sua.sqlite`)                   |
-| AI brain    | **Pollinations.ai** (free, keyless text API)      |
+| AI chat     | **Pollinations.ai** text API (free, keyless)      |
+| Image gen   | **Pollinations.ai** image API (free, keyless)     |
+| Voice I/O   | **Web Speech API** (`SpeechRecognition` + `speechSynthesis`) |
 | Frontend    | HTML5, CSS3 (custom), Vanilla JS (no framework)   |
 | Fonts       | Outfit, Space Grotesk, JetBrains Mono (Google Fonts) |
 | Icons       | Font Awesome 6                                    |

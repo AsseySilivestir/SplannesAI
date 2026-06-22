@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no" />
-  <meta name="theme-color" content="#0a0a0f" />
-  <meta name="description" content="SplannesAI — an AI chatbot built with the Bantu programming language, Sua framework, and SQLite." />
+  <meta name="theme-color" content="#07070d" />
+  <meta name="description" content="SplannesAI — an AI chatbot with user accounts, multi-model chat, image generation, and voice I/O. Built with the Bantu programming language." />
   <title>SplannesAI · Bantu-Powered AI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link rel="stylesheet" href="css/style.css" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%237c5cff'/%3E%3Cstop offset='100%25' stop-color='%2300d9ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='%230a0a0f'/%3E%3Ctext x='50' y='68' font-family='Outfit, sans-serif' font-size='52' font-weight='800' fill='url(%23g)' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%237c5cff'/%3E%3Cstop offset='100%25' stop-color='%2300d9ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='%2307070d'/%3E%3Ctext x='50' y='68' font-family='Outfit, sans-serif' font-size='52' font-weight='800' fill='url(%23g)' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E" />
 </head>
 <body>
 
@@ -23,8 +23,65 @@
   </div>
   <div class="bg-grid"></div>
 
-  <!-- App shell -->
-  <div class="app">
+  <!-- ══════════════ AUTH SCREEN ══════════════ -->
+  <div class="auth-screen" id="authScreen">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <span>S</span>
+        <div class="auth-pulse"></div>
+        <div class="auth-pulse delay"></div>
+      </div>
+      <h1 class="auth-title"><span class="grad">SplannesAI</span></h1>
+      <p class="auth-sub">Built with Bantu · Sua · SQLite</p>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="login">Login</button>
+        <button class="auth-tab" data-tab="register">Register</button>
+      </div>
+
+      <form class="auth-form" id="loginForm">
+        <div class="form-field">
+          <i class="fa-solid fa-user"></i>
+          <input type="text" name="username" placeholder="Username" required autocomplete="username" />
+        </div>
+        <div class="form-field">
+          <i class="fa-solid fa-lock"></i>
+          <input type="password" name="password" placeholder="Password" required autocomplete="current-password" />
+        </div>
+        <button type="submit" class="auth-submit">
+          <span>Login</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </form>
+
+      <form class="auth-form hidden" id="registerForm">
+        <div class="form-field">
+          <i class="fa-solid fa-user"></i>
+          <input type="text" name="username" placeholder="Username (min 3 chars)" required autocomplete="username" />
+        </div>
+        <div class="form-field">
+          <i class="fa-solid fa-id-badge"></i>
+          <input type="text" name="displayName" placeholder="Display name (optional)" autocomplete="name" />
+        </div>
+        <div class="form-field">
+          <i class="fa-solid fa-lock"></i>
+          <input type="password" name="password" placeholder="Password (min 4 chars)" required autocomplete="new-password" />
+        </div>
+        <button type="submit" class="auth-submit">
+          <span>Create Account</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </form>
+
+      <div class="auth-error" id="authError"></div>
+      <div class="auth-loading" id="authLoading">
+        <div class="dots"><span></span><span></span><span></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ MAIN APP ══════════════ -->
+  <div class="app hidden" id="app">
 
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
@@ -39,11 +96,75 @@
         </div>
       </div>
 
+      <!-- User profile -->
+      <div class="user-profile">
+        <div class="user-avatar" id="userAvatar">U</div>
+        <div class="user-info">
+          <span class="user-name" id="userName">User</span>
+          <span class="user-handle" id="userHandle">@user</span>
+        </div>
+        <button class="icon-btn logout-btn" id="logoutBtn" title="Logout">
+          <i class="fa-solid fa-sign-out-alt"></i>
+        </button>
+      </div>
+
       <button class="new-chat" id="newChatBtn">
         <i class="fa-solid fa-plus"></i>
         <span>New Chat</span>
       </button>
 
+      <!-- Mode switch -->
+      <div class="side-section">
+        <div class="side-label">Mode</div>
+        <div class="mode-switch">
+          <button class="mode-btn active" data-mode="chat">
+            <i class="fa-solid fa-comments"></i>
+            <span>Chat</span>
+          </button>
+          <button class="mode-btn" data-mode="image">
+            <i class="fa-solid fa-image"></i>
+            <span>Image</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- AI Model selector (chat mode) -->
+      <div class="side-section" id="modelSection">
+        <div class="side-label">AI Model</div>
+        <div class="select-wrap">
+          <select class="model-select" id="modelSelect">
+            <option value="openai">OpenAI (GPT-4o mini)</option>
+            <option value="mistral">Mistral</option>
+            <option value="llama">Llama 3</option>
+            <option value="gemini">Gemini</option>
+          </select>
+          <i class="fa-solid fa-chevron-down"></i>
+        </div>
+      </div>
+
+      <!-- Image model selector (image mode) -->
+      <div class="side-section hidden" id="imgModelSection">
+        <div class="side-label">Image Model</div>
+        <div class="select-wrap">
+          <select class="model-select" id="imgModelSelect">
+            <option value="flux">Flux (high quality)</option>
+            <option value="turbo">Turbo (fast)</option>
+          </select>
+          <i class="fa-solid fa-chevron-down"></i>
+        </div>
+      </div>
+
+      <!-- Voice controls -->
+      <div class="side-section">
+        <div class="side-label">Voice</div>
+        <label class="toggle-row" id="voiceOutputRow">
+          <input type="checkbox" id="voiceOutputToggle" />
+          <span class="toggle-switch"></span>
+          <span class="toggle-label">Read replies aloud</span>
+        </label>
+      </div>
+
+      <!-- Status -->
       <div class="side-section">
         <div class="side-label">Status</div>
         <div class="status-card">
@@ -55,23 +176,14 @@
         </div>
       </div>
 
-      <div class="side-section">
+      <!-- Quick prompts (chat mode) -->
+      <div class="side-section" id="quickPromptsSection">
         <div class="side-label">Quick prompts</div>
         <div class="quick-prompts">
           <button class="qp" data-prompt="What is SplannesAI and what is it built with?">Who are you?</button>
           <button class="qp" data-prompt="Tell me about the Bantu programming language.">About Bantu</button>
           <button class="qp" data-prompt="Write a short poem about African innovation.">Write a poem</button>
-          <button class="qp" data-prompt="Explain how SQLite works, simply.">Explain SQLite</button>
           <button class="qp" data-prompt="Give me 5 creative startup ideas for Africa.">Startup ideas</button>
-        </div>
-      </div>
-
-      <div class="side-section">
-        <div class="side-label">Built with</div>
-        <div class="tech-stack">
-          <div class="tech"><i class="fa-solid fa-code"></i> Bantu</div>
-          <div class="tech"><i class="fa-solid fa-server"></i> Sua</div>
-          <div class="tech"><i class="fa-solid fa-database"></i> SQLite</div>
         </div>
       </div>
 
@@ -85,14 +197,14 @@
 
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-    <!-- Main chat -->
+    <!-- Main content -->
     <main class="main">
       <header class="topbar">
         <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu">
           <i class="fa-solid fa-bars"></i>
         </button>
         <div class="topbar-title">
-          <span class="topbar-name">SplannesAI</span>
+          <span class="topbar-name" id="topbarTitle">SplannesAI Chat</span>
           <span class="topbar-sub" id="topbarSub">online · ready</span>
         </div>
         <div class="topbar-actions">
@@ -102,87 +214,113 @@
         </div>
       </header>
 
-      <div class="chat-scroll" id="chatScroll">
-        <div class="chat-inner" id="chatInner">
+      <!-- ═══ CHAT VIEW ═══ -->
+      <div class="chat-view" id="chatView">
+        <div class="chat-scroll" id="chatScroll">
+          <div class="chat-inner" id="chatInner">
 
-          <!-- Welcome screen -->
-          <div class="welcome" id="welcome">
-            <div class="welcome-logo">
-              <span>S</span>
-              <div class="welcome-pulse"></div>
-              <div class="welcome-pulse delay"></div>
+            <!-- Welcome screen -->
+            <div class="welcome" id="welcome">
+              <div class="welcome-logo">
+                <span>S</span>
+                <div class="welcome-pulse"></div>
+                <div class="welcome-pulse delay"></div>
+              </div>
+              <h1 class="welcome-title">Hello, I'm <span class="grad">SplannesAI</span></h1>
+              <p class="welcome-sub">
+                An AI assistant built with the <strong>Bantu programming language</strong>,
+                running on the <strong>Sua</strong> web framework with <strong>SQLite</strong> memory.
+                Ask me anything — or try voice input and image generation.
+              </p>
+              <div class="welcome-cards">
+                <button class="wc" data-prompt="What are you built with and how do you work?">
+                  <div class="wc-icon"><i class="fa-solid fa-microchip"></i></div>
+                  <div class="wc-body">
+                    <span class="wc-title">How I work</span>
+                    <span class="wc-sub">Built with Bantu + Sua + SQLite</span>
+                  </div>
+                </button>
+                <button class="wc" data-prompt="Write a haiku about coding at night.">
+                  <div class="wc-icon"><i class="fa-solid fa-feather"></i></div>
+                  <div class="wc-body">
+                    <span class="wc-title">Write something</span>
+                    <span class="wc-sub">Poems, code, ideas</span>
+                  </div>
+                </button>
+                <button class="wc" data-prompt="Explain what the Bantu programming language is.">
+                  <div class="wc-icon"><i class="fa-solid fa-book"></i></div>
+                  <div class="wc-body">
+                    <span class="wc-title">Learn Bantu</span>
+                    <span class="wc-sub">A language born in Africa</span>
+                  </div>
+                </button>
+                <button class="wc" data-prompt="Give me 5 creative ideas for a weekend side project.">
+                  <div class="wc-icon"><i class="fa-solid fa-lightbulb"></i></div>
+                  <div class="wc-body">
+                    <span class="wc-title">Brainstorm</span>
+                    <span class="wc-sub">Ideas, plans, strategies</span>
+                  </div>
+                </button>
+              </div>
             </div>
-            <h1 class="welcome-title">Hello, I'm <span class="grad">SplannesAI</span></h1>
-            <p class="welcome-sub">
-              An AI assistant built with the <strong>Bantu programming language</strong>,
-              running on the <strong>Sua</strong> web framework with <strong>SQLite</strong> memory.
-              Ask me anything.
-            </p>
-            <div class="welcome-cards">
-              <button class="wc" data-prompt="What are you built with and how do you work?">
-                <div class="wc-icon"><i class="fa-solid fa-microchip"></i></div>
-                <div class="wc-body">
-                  <span class="wc-title">How I work</span>
-                  <span class="wc-sub">Built with Bantu + Sua + SQLite</span>
-                </div>
-              </button>
-              <button class="wc" data-prompt="Write a haiku about coding at night.">
-                <div class="wc-icon"><i class="fa-solid fa-feather"></i></div>
-                <div class="wc-body">
-                  <span class="wc-title">Write something</span>
-                  <span class="wc-sub">Poems, code, ideas</span>
-                </div>
-              </button>
-              <button class="wc" data-prompt="Explain what the Bantu programming language is.">
-                <div class="wc-icon"><i class="fa-solid fa-book"></i></div>
-                <div class="wc-body">
-                  <span class="wc-title">Learn Bantu</span>
-                  <span class="wc-sub">A language born in Africa</span>
-                </div>
-              </button>
-              <button class="wc" data-prompt="Give me 5 creative ideas for a weekend side project.">
-                <div class="wc-icon"><i class="fa-solid fa-lightbulb"></i></div>
-                <div class="wc-body">
-                  <span class="wc-title">Brainstorm</span>
-                  <span class="wc-sub">Ideas, plans, strategies</span>
-                </div>
-              </button>
+
+            <!-- Messages -->
+            <div class="messages" id="messages"></div>
+
+            <!-- Typing indicator -->
+            <div class="msg msg-ai typing hidden" id="typing">
+              <div class="avatar ai-avatar">S</div>
+              <div class="bubble">
+                <div class="dots"><span></span><span></span><span></span></div>
+              </div>
             </div>
           </div>
+        </div>
 
-          <!-- Messages get injected here -->
-          <div class="messages" id="messages"></div>
-
-          <!-- Typing indicator -->
-          <div class="msg msg-ai typing hidden" id="typing">
-            <div class="avatar ai-avatar">S</div>
-            <div class="bubble">
-              <div class="dots"><span></span><span></span><span></span></div>
-            </div>
+        <!-- Composer -->
+        <div class="composer-wrap">
+          <form class="composer" id="composer">
+            <button type="button" class="icon-btn composer-icon" title="SplannesAI">
+              <i class="fa-solid fa-sparkles"></i>
+            </button>
+            <textarea
+              id="input"
+              class="composer-input"
+              placeholder="Message SplannesAI…"
+              rows="1"
+              autocomplete="off"
+            ></textarea>
+            <button type="button" class="icon-btn mic-btn" id="micBtn" title="Voice input">
+              <i class="fa-solid fa-microphone"></i>
+            </button>
+            <button type="submit" class="send-btn" id="sendBtn" disabled>
+              <i class="fa-solid fa-arrow-up"></i>
+            </button>
+          </form>
+          <div class="composer-foot">
+            <span>SplannesAI can make mistakes. Built with Bantu · Sua · SQLite.</span>
           </div>
         </div>
       </div>
 
-      <!-- Composer -->
-      <div class="composer-wrap">
-        <form class="composer" id="composer">
-          <button type="button" class="icon-btn composer-icon" id="stopBtn" title="SplannesAI">
-            <i class="fa-solid fa-sparkles"></i>
-          </button>
-          <textarea
-            id="input"
-            class="composer-input"
-            placeholder="Message SplannesAI…"
-            rows="1"
-            autocomplete="off"
-            autofocus
-          ></textarea>
-          <button type="submit" class="send-btn" id="sendBtn" disabled>
-            <i class="fa-solid fa-arrow-up"></i>
-          </button>
-        </form>
-        <div class="composer-foot">
-          <span>SplannesAI can make mistakes. Built with Bantu · Sua · SQLite.</span>
+      <!-- ═══ IMAGE VIEW ═══ -->
+      <div class="image-view hidden" id="imageView">
+        <div class="image-gen-bar">
+          <form class="image-form" id="imageForm">
+            <input type="text" id="imagePrompt" placeholder="Describe an image to generate…" autocomplete="off" />
+            <button type="submit" class="img-gen-btn" id="imgGenBtn">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span>Generate</span>
+            </button>
+          </form>
+        </div>
+        <div class="image-scroll" id="imageScroll">
+          <div class="image-gallery" id="imageGallery">
+            <div class="gallery-empty" id="galleryEmpty">
+              <i class="fa-solid fa-images"></i>
+              <p>No images yet. Describe something above to generate your first image!</p>
+            </div>
+          </div>
         </div>
       </div>
     </main>
@@ -193,9 +331,7 @@
     <div class="modal-backdrop" id="modalBackdrop"></div>
     <div class="modal-card">
       <button class="modal-close" id="modalClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
-      <div class="modal-logo">
-        <span>S</span>
-      </div>
+      <div class="modal-logo"><span>S</span></div>
       <h2>SplannesAI</h2>
       <p class="modal-tag">Built with the Bantu programming language.</p>
       <div class="modal-grid">
@@ -223,8 +359,22 @@
         <div class="modal-item">
           <i class="fa-solid fa-brain"></i>
           <div>
-            <strong>Free AI brain</strong>
-            <span>Powered by Pollinations.ai — a free, keyless AI text API.</span>
+            <strong>Multi-Model AI</strong>
+            <span>Choose between OpenAI, Mistral, Llama, and Gemini — all via free Pollinations.ai.</span>
+          </div>
+        </div>
+        <div class="modal-item">
+          <i class="fa-solid fa-image"></i>
+          <div>
+            <strong>Image Generation</strong>
+            <span>Generate stunning images from text prompts using Pollinations' Flux and Turbo models.</span>
+          </div>
+        </div>
+        <div class="modal-item">
+          <i class="fa-solid fa-microphone"></i>
+          <div>
+            <strong>Voice I/O</strong>
+            <span>Speak your messages and hear replies spoken aloud — powered by the Web Speech API.</span>
           </div>
         </div>
       </div>
