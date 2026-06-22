@@ -1,0 +1,28 @@
+# Build artifacts
+bantu-src/compiler/build/
+bantu-src/compiler/*.o
+bantu-src/compiler/bantu
+
+# Local SQLite DB
+*.db
+*.db-*
+splannesai.db*
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+
+# Vercel / Render
+.vercel
+.render/
+
+# Git
+.git
+.gitignore

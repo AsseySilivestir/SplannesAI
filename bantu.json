@@ -1,0 +1,7 @@
+{
+  "name": "splannesai",
+  "version": "1.0.0",
+  "description": "SplannesAI — AI chatbot built with the Bantu programming language, Sua framework, and SQLite",
+  "entry": "server.b",
+  "dependencies": {}
+}
